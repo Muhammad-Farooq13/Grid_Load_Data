@@ -72,7 +72,7 @@ def _run_with_retries(task_name: str, region: str, fn: Callable, max_retries: in
         try:
             fn()
             return TaskRun(task_name, "success", time.monotonic() - start, attempt)
-        except Exception as exc:  # noqa: BLE001 - deliberately broad: this is a generic task runner
+        except Exception as exc:
             last_error = exc
             log_with_fields(
                 logger, logging.WARNING, "Task attempt failed",
