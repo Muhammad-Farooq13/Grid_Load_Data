@@ -1,0 +1,36 @@
+# Secrets — never commit
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+coverage.xml
+.coverage
+htmlcov/
+
+# Data (raw inputs are fetched by scripts/download_data.sh, not committed;
+# generated layers are pipeline output, not source)
+data/raw/
+data/bronze/
+data/silver/
+data/warehouse/*.duckdb
+data/warehouse/*.duckdb.wal
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Terraform
+infrastructure/terraform/.terraform/
+infrastructure/terraform/*.tfstate
+infrastructure/terraform/*.tfstate.backup
+infrastructure/terraform/.terraform.lock.hcl

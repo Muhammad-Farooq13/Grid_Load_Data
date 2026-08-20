@@ -1,0 +1,22 @@
+# Core pipeline
+pandas==2.2.3
+pyarrow==17.0.0
+duckdb==1.1.3
+numpy==2.1.3
+
+# Postgres deployment target (optional — only needed when WAREHOUSE_ENGINE=postgres)
+psycopg[binary]==3.2.3
+
+# Orchestration (deployment target — see dags/, not required to run src/pipeline/orchestrator.py)
+apache-airflow==2.10.3; extra == "airflow"
+
+# Testing
+pytest==8.3.3
+pytest-cov==6.0.0
+
+# Lint/format (used by CI)
+ruff==0.7.4
+
+# API layer (optional — exposes marts over HTTP, see src/api/)
+fastapi==0.115.5
+uvicorn==0.32.1

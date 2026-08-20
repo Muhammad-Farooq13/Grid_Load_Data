@@ -1,0 +1,11 @@
+{
+  "title": "Grid Load Data Platform - Pipeline Health",
+  "description": "Deployment-ready stub. Requires the prometheus_client exporter described in monitoring/README.md to be built and scraped before this dashboard will show live data.",
+  "panels": [
+    {"title": "Rows ingested per run (by region)", "type": "timeseries", "targets": ["rows_ingested"]},
+    {"title": "Anomaly rate per region (daily)", "type": "timeseries", "targets": ["anomaly_rate"]},
+    {"title": "Data quality check pass rate", "type": "stat", "targets": ["quality_check_pass_rate"]},
+    {"title": "Task duration by stage", "type": "heatmap", "targets": ["task_duration_seconds"]}
+  ],
+  "schemaVersion": 1
+}

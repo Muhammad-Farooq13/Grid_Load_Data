@@ -1,0 +1,84 @@
+version: "3.9"
+
+# Two supported profiles:
+#
+#   docker compose up postgres pipeline api
+#       Runs the batch pipeline once against Postgres, then serves the API.
+#       This is the "deployment-ready" path described in the README —
+#       it has not been exercised inside the sandbox this project was
+#       authored in (no outbound network access to a database there), but
+#       the schema, DDL, and upsert logic are identical to what the
+#       DuckDB path already runs and tests successfully.
+#
+#   docker compose up pipeline-duckdb api-duckdb
+#       Runs the exact code path that IS tested in this repository
+#       (pytest + the real end-to-end run against the PJM dataset),
+#       using the embedded DuckDB file instead of a database container.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-grid_load}
+      POSTGRES_USER: ${POSTGRES_USER:-grid_load_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, never in this file}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-grid_load_app} -d ${POSTGRES_DB:-grid_load}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles: ["postgres"]
+
+  pipeline:
+    build: .
+    command: ["python", "-m", "src.warehouse.load_postgres"]
+    environment:
+      WAREHOUSE_ENGINE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-grid_load}
+      POSTGRES_USER: ${POSTGRES_USER:-grid_load_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, never in this file}
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["postgres"]
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      WAREHOUSE_ENGINE: postgres
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-grid_load}
+      POSTGRES_USER: ${POSTGRES_USER:-grid_load_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env, never in this file}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: ["postgres"]
+
+  pipeline-duckdb:
+    build: .
+    command: ["python", "-m", "src.pipeline.orchestrator"]
+    volumes:
+      - ./data:/app/data
+    profiles: ["duckdb"]
+
+  api-duckdb:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    profiles: ["duckdb"]
+
+volumes:
+  pg_data:
